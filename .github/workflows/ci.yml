@@ -33,6 +33,20 @@ jobs:
           -p:StripSymbols=true -p:EnableCompressionInSingleFile=true -o dist
       - run: ./dist/vault.exe --help
 
+  # The CLI on macOS, on the runner and with the flags release.yml uses.
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - run: >-
+          dotnet publish src/Vault.Cli/Vault.Cli.csproj -r osx-arm64 -c Release
+          -p:PublishAot=false -p:PublishSingleFile=true -p:SelfContained=true
+          -p:StripSymbols=true -p:EnableCompressionInSingleFile=true -o dist
+      - run: ./dist/vault --help
+
   js:
     runs-on: ubuntu-latest
     steps:

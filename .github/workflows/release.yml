@@ -17,11 +17,12 @@ jobs:
     strategy:
       matrix:
         include:
-          - os: macos-14      # Apple Silicon
+          - os: macos-latest  # Apple Silicon
             rid: osx-arm64
           # Intel-Mac binary is CROSS-BUILT on the arm64 runner — self-contained single-file needs no Intel
-          # hardware. Avoids the macos-13 runner, which GitHub is retiring (jobs sat queued forever).
-          - os: macos-14
+          # hardware. macos-latest, not a numbered image: GitHub retires those, and a release that asks for
+          # one is cancelled part way (v0.4.1 lost its macOS builds and both packages to macos-14).
+          - os: macos-latest
             rid: osx-x64
           - os: ubuntu-latest
             rid: linux-x64
