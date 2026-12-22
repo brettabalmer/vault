@@ -37,6 +37,15 @@ dotnet add package Brettabalmer.Vault.Reader
 npm install @brettbalmer/vault-reader
 ```
 
+On Windows, in PowerShell (then open a new window, so it picks up the `PATH`):
+
+```powershell
+$v = (Invoke-RestMethod https://api.github.com/repos/brettabalmer/vault/releases/latest).tag_name
+Invoke-WebRequest "https://github.com/brettabalmer/vault/releases/download/$v/vault-$v-win-x64.zip" -OutFile "$env:TEMP\vault.zip"
+Expand-Archive "$env:TEMP\vault.zip" "$env:LOCALAPPDATA\Programs\vault" -Force
+[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$env:LOCALAPPDATA\Programs\vault", "User")
+```
+
 ## How it works
 
 Three pieces, two of them committed and edited **only through the tool**:
@@ -51,7 +60,7 @@ Three pieces, two of them committed and edited **only through the tool**:
   plaintext, secrets as `enc:<base64>` per-value AES-256-GCM tokens (deterministic, so unchanged secrets don't
   churn and git can line-merge across branches/worktrees). A gitignored **`personal.enc`** layers per-developer
   overrides on top.
-- **`~/.config/vault/key`** (never committed) — a **keyring** of `<id> :: <base64 key>` pairings, one per
+- **`~/.config/vault/key`** (`%APPDATA%\vault\key` on Windows; never committed) — a **keyring** of `<id> :: <base64 key>` pairings, one per
   vault. Each vault's `local.enc` header names its identity; the reader picks the matching key. Onboarding a new
   machine = get the pairing out-of-band (`vault share-key` → `vault add-key`).
 

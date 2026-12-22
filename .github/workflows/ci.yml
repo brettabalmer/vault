@@ -18,6 +18,21 @@ jobs:
       - run: dotnet publish src/Vault.Cli/Vault.Cli.csproj -r linux-x64 -c Release -o /tmp/aot
       - run: /tmp/aot/vault --help
 
+  # The tests and the CLI on Windows, published the way release.yml publishes it.
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet test src/Vault.Tests/Vault.Tests.csproj -c Release
+      - run: >-
+          dotnet publish src/Vault.Cli/Vault.Cli.csproj -r win-x64 -c Release
+          -p:PublishAot=false -p:PublishSingleFile=true -p:SelfContained=true
+          -p:StripSymbols=true -p:EnableCompressionInSingleFile=true -o dist
+      - run: ./dist/vault.exe --help
+
   js:
     runs-on: ubuntu-latest
     steps:

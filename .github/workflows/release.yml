@@ -25,6 +25,8 @@ jobs:
             rid: osx-x64
           - os: ubuntu-latest
             rid: linux-x64
+          - os: windows-latest
+            rid: win-x64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -39,12 +41,16 @@ jobs:
           -p:PublishAot=false -p:PublishSingleFile=true -p:SelfContained=true
           -p:StripSymbols=true -p:EnableCompressionInSingleFile=true -o dist
       - name: Package
+        if: runner.os != 'Windows'
         run: |
           cd dist
           tar -czf "../vault-${{ github.ref_name }}-${{ matrix.rid }}.tar.gz" vault
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        run: Compress-Archive dist/vault.exe "vault-${{ github.ref_name }}-${{ matrix.rid }}.zip"
       - uses: softprops/action-gh-release@v2
         with:
-          files: vault-${{ github.ref_name }}-${{ matrix.rid }}.tar.gz
+          files: vault-${{ github.ref_name }}-${{ matrix.rid }}.${{ runner.os == 'Windows' && 'zip' || 'tar.gz' }}
           fail_on_unmatched_files: true
 
   npm:
